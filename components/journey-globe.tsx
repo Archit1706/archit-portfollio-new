@@ -15,6 +15,8 @@ const ARC_SEGMENTS = 72;
 const STEP_MS = 5200;
 const FLIGHT_DELAY_MS = 700;
 const FLIGHT_MS = 1900;
+const ARRIVED_MS = FLIGHT_DELAY_MS + FLIGHT_MS;
+const SETTLE_MS = ARRIVED_MS + 400; // when paused, a chosen step runs this long, then freezes
 const OVERVIEW = JOURNEY.length; // the step after the last: every arc lit, slow spin
 const OVERVIEW_MS = 14000;
 
@@ -56,6 +58,9 @@ const shortestTurn = (from: number, to: number) => ((((to - from) % 360) + 540) 
 
 /* =========================================================
    GLOBE
+   Nothing moves unless the clock runs: while playing, or while
+   settling (a step picked during a pause plays its own flight
+   once, then freezes). Dragging holds the clock.
    ========================================================= */
 export function JourneyGlobe() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -68,21 +73,27 @@ export function JourneyGlobe() {
 
   // Mutable state read by the draw loop, so it never restarts on a step change.
   const view = useRef({
-    step: 0, elapsed: 0, playing: true, reduced: false,
+    step: 0, elapsed: 0, clock: 0, playing: true, settling: false, dirty: true, reduced: false,
     lon: JOURNEY[0].focus[0], lat: JOURNEY[0].focus[1],
     dragging: false, held: false, // held: the visitor turned the globe; stop steering until the next step
   });
 
   const goTo = useCallback((next: number) => {
-    Object.assign(view.current, { step: next, elapsed: 0, held: false });
+    Object.assign(view.current, { step: next, elapsed: 0, held: false, settling: true, dirty: true });
     setStep(next);
     redrawRef.current();
   }, []);
 
   const setPlay = useCallback((next: boolean) => {
-    view.current.playing = next;
+    const v = view.current;
+    v.playing = next;
+    v.settling = false;
     setPlaying(next);
-  }, []);
+    if (!next) return;
+    v.held = false;
+    // Already arrived: move on at once, so pressing play always shows a result.
+    if (v.step !== OVERVIEW && v.elapsed >= ARRIVED_MS) goTo(v.step + 1);
+  }, [goTo]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -105,7 +116,7 @@ export function JourneyGlobe() {
       colors = { accent: get('--accent'), text: get('--text-primary'), muted: get('--text-muted'), bg: get('--bg') };
     };
 
-    const draw = (now: number) => {
+    const draw = () => {
       if (!size) return;
       const R = size * GLOBE_SCALE;
       const C = size / 2;
@@ -207,7 +218,7 @@ export function JourneyGlobe() {
 
         // Travelling light: leads the arc on its first flight, then keeps commuting
         if (v.reduced || !(current || overview)) return;
-        const head = current && flight < 1 ? end : (((now / 2400 + n * 0.37) % 1) * ARC_SEGMENTS);
+        const head = current && flight < 1 ? end : (((overview ? v.clock / 2400 + n * 0.37 : (v.elapsed - ARRIVED_MS) / 2400) % 1) * ARC_SEGMENTS);
         for (let k = 0; k < 14; k++) {
           const i = Math.round(head - k * 0.9);
           if (i < 0 || hidden(pts[i])) continue;
@@ -237,7 +248,7 @@ export function JourneyGlobe() {
         if (!on) continue;
 
         if (!v.reduced) {
-          const t = (now / 2200) % 1;
+          const t = (v.clock / 2200) % 1;
           ctx.strokeStyle = colors.accent;
           ctx.lineWidth = 1;
           ctx.globalAlpha = (1 - t) * 0.7;
@@ -267,27 +278,35 @@ export function JourneyGlobe() {
       const dt = Math.min(64, now - (last || now));
       last = now;
 
-      // The flight always completes; only moving on to the next step waits for play.
-      const limit = v.step === OVERVIEW ? OVERVIEW_MS : STEP_MS;
-      if (!v.dragging && (v.playing || v.elapsed < FLIGHT_DELAY_MS + FLIGHT_MS)) v.elapsed += dt;
-      if (v.playing && !v.dragging && v.elapsed >= limit) {
-        const next = v.step === OVERVIEW ? 0 : v.step + 1;
-        Object.assign(v, { step: next, elapsed: 0, held: false });
-        setStep(next);
-      }
+      const running = !v.dragging && (v.playing || v.settling);
+      if (running) {
+        v.elapsed += dt;
+        v.clock += dt;
+        const limit = v.step === OVERVIEW ? OVERVIEW_MS : STEP_MS;
+        if (v.playing && v.elapsed >= limit) {
+          const next = v.step === OVERVIEW ? 0 : v.step + 1;
+          Object.assign(v, { step: next, elapsed: 0, held: false });
+          setStep(next);
+        } else if (!v.playing && v.elapsed >= SETTLE_MS) {
+          v.settling = false;
+        }
 
-      if (!v.held && !v.dragging) {
-        const k = 1 - Math.exp(-dt / 420);
-        if (v.step === OVERVIEW) {
-          if (v.playing) v.lon += dt * 0.026;
-          v.lat += (28 - v.lat) * k;
-        } else {
-          const [lon, lat] = JOURNEY[v.step].focus;
-          v.lon += shortestTurn(v.lon, lon) * k;
-          v.lat += (lat - v.lat) * k;
+        if (!v.held) {
+          const k = 1 - Math.exp(-dt / 420);
+          if (v.step === OVERVIEW) {
+            v.lon += dt * 0.026;
+            v.lat += (28 - v.lat) * k;
+          } else {
+            const [lon, lat] = JOURNEY[v.step].focus;
+            v.lon += shortestTurn(v.lon, lon) * k;
+            v.lat += (lat - v.lat) * k;
+          }
         }
       }
-      draw(now);
+      if (running || v.dirty) {
+        draw();
+        v.dirty = false;
+      }
       raf = requestAnimationFrame(tick);
     };
 
@@ -299,9 +318,10 @@ export function JourneyGlobe() {
 
     redrawRef.current = () => {
       readColors();
+      v.dirty = true;
       if (!v.reduced) return;
       if (!v.held && v.step !== OVERVIEW) [v.lon, v.lat] = JOURNEY[v.step].focus;
-      draw(0);
+      draw();
     };
 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -319,7 +339,7 @@ export function JourneyGlobe() {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = canvas.height = Math.round(size * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      draw(performance.now());
+      draw();
     });
     readColors();
     resize.observe(canvas);
@@ -342,21 +362,25 @@ export function JourneyGlobe() {
     });
 
     // Drag to turn. Vertical swipes still scroll the page on touch (touch-action: pan-y).
+    let pressed = false;
     let px = 0, py = 0;
     const onDown = (e: PointerEvent) => {
-      v.dragging = v.held = true;
+      if (e.button !== 0) return;
+      pressed = true;
       px = e.clientX; py = e.clientY;
       canvas.setPointerCapture(e.pointerId);
     };
     const onMove = (e: PointerEvent) => {
-      if (!v.dragging) return;
+      if (!pressed) return;
+      if (!v.dragging && Math.hypot(e.clientX - px, e.clientY - py) < 4) return; // a tap is not a drag
+      v.dragging = v.held = v.dirty = true;
       const perPx = 1 / (size * GLOBE_SCALE * RAD);
       v.lon -= (e.clientX - px) * perPx;
       v.lat = Math.max(-80, Math.min(80, v.lat + (e.clientY - py) * perPx));
       px = e.clientX; py = e.clientY;
-      if (v.reduced) draw(0);
+      if (v.reduced) draw();
     };
-    const onUp = () => { v.dragging = false; };
+    const onUp = () => { pressed = v.dragging = false; };
     canvas.addEventListener('pointerdown', onDown);
     canvas.addEventListener('pointermove', onMove);
     canvas.addEventListener('pointerup', onUp);
@@ -438,7 +462,7 @@ export function JourneyGlobe() {
                 key={title}
                 type="button"
                 className="flex-1 py-3"
-                onClick={() => { setPlay(false); goTo(i); }}
+                onClick={() => goTo(i)}
                 aria-label={title}
                 aria-current={i === step ? 'step' : undefined}
                 title={title}
