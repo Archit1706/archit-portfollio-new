@@ -28,7 +28,7 @@ const EXPERIENCES: ExperienceEntry[] = [
     stack: [],
   },
   {
-    when: 'Aug 2025 — Present',
+    when: 'Aug 2025 — May 2026',
     role: 'Research Assistant',
     org: 'Urban Transportation Center · UIC',
     bullets: [

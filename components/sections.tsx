@@ -41,7 +41,7 @@ const TERMINAL_LINES = [
   { cmd: false, text: '* greenpipe ci/cd agent' },
   { cmd: false, text: '* fairlend miners (data mining)' },
   { cmd: true,  text: 'echo $STATUS' },
-  { cmd: false, text: 'available · spring 2026 ●' },
+  { cmd: false, text: 'sde at amazon ●' },
 ];
 
 function HeroTerminal({ active }: { active: boolean }) {
@@ -135,7 +135,7 @@ export function Hero() {
         <div className="flex items-center gap-4">
           <span className="flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full inline-block" style={{ background: 'var(--accent)', boxShadow: '0 0 8px var(--accent)' }} />
-            available · spring 2026
+            sde at amazon
           </span>
           <span className="hidden md:inline" style={{ color: 'var(--text-faint)' }}>—</span>
           <span className="hidden md:flex items-center gap-1.5"><IconMapPin size={11} /> seattle, wa · 47.6062°N</span>
@@ -391,7 +391,7 @@ const experiences: ExperienceEntry[] = [
     stack: [],
   },
   {
-    when: 'aug 2025 — present',
+    when: 'aug 2025 — may 2026',
     role: 'Research Assistant',
     org: 'Urban Transportation Center · UIC',
     bullets: [
