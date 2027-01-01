@@ -19,7 +19,7 @@ export const PLACES = {
   chicago: { name: 'Chicago', country: 'USA', lon: -87.63, lat: 41.88 },
   california: { name: 'California', country: 'USA', lon: -122.08, lat: 37.39 },
   seoul: { name: 'Seoul', country: 'South Korea', lon: 126.98, lat: 37.57 },
-  germany: { name: 'Germany', country: 'Germany', lon: 10.45, lat: 51.16 },
+  munich: { name: 'Munich', country: 'Germany', lon: 11.58, lat: 48.14 },
   seattle: { name: 'Seattle', country: 'USA', lon: -122.33, lat: 47.61 },
 } satisfies Record<string, Place>;
 
@@ -71,8 +71,8 @@ export const JOURNEY: JourneyStep[] = [
     focus: [-78, 22],
   },
   {
-    from: 'chicago', to: ['california', 'seoul', 'germany'], kind: 'remote', when: 'summer 2025',
-    title: 'Chicago → California, Seoul, Germany',
+    from: 'chicago', to: ['california', 'seoul', 'munich'], kind: 'remote', when: 'summer 2025',
+    title: 'Chicago → California, Seoul, Munich',
     detail: 'Google Summer of Code: a Californian program with mentors on two other continents.',
     focus: [-110, 60],
   },

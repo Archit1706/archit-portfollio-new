@@ -232,7 +232,7 @@ export function JourneyGlobe() {
 
       // Cities. Overview labels skip near neighbours so they stay readable.
       const active = overview
-        ? new Set<PlaceId>(['mumbai', 'chicago', 'seattle', 'seoul', 'germany'])
+        ? new Set<PlaceId>(['mumbai', 'chicago', 'seattle', 'seoul', 'munich'])
         : new Set<PlaceId>([JOURNEY[v.step].from, ...JOURNEY[v.step].to]);
       ctx.font = font;
       ctx.textBaseline = 'middle';
