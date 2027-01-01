@@ -11,7 +11,22 @@ import type { ResearchPaper } from '@/lib/research-data';
 
 /* ─── static data ─────────────────────────────────────────── */
 
-const EXPERIENCES = [
+interface ExperienceEntry {
+  when: string;
+  role: string;
+  org: string;
+  bullets: string[];
+  stack: string[];
+}
+
+const EXPERIENCES: ExperienceEntry[] = [
+  {
+    when: 'Oct 2026 — Present',
+    role: 'Software Development Engineer',
+    org: 'Amazon · AWS Infrastructure Security · Seattle',
+    bullets: [],
+    stack: [],
+  },
   {
     when: 'Aug 2025 — Present',
     role: 'Research Assistant',

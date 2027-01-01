@@ -9,6 +9,7 @@ import {
   IconLinkedin, IconGithub, IconScholar, IconTerminal, IconTwitter,
 } from './icons';
 import { FairLintWidget } from './fairlint';
+import { JourneyGlobe } from './journey-globe';
 import { GalaxyXAIWidget } from './widgets/project-widgets';
 import { useTheme } from './theme-provider';
 import { PROJECTS } from '@/lib/projects-data';
@@ -32,7 +33,7 @@ function StreamText({ text, speed = 48, onDone }: { text: string; speed?: number
    ========================================================= */
 const TERMINAL_LINES = [
   { cmd: true,  text: 'whoami' },
-  { cmd: false, text: 'archit rathod · ms cs · uic · chicago' },
+  { cmd: false, text: 'archit rathod · ms cs · uic · seattle' },
   { cmd: true,  text: 'cat projects.txt | wc -l' },
   { cmd: false, text: '31 shipped' },
   { cmd: true,  text: 'git log --oneline -3' },
@@ -124,18 +125,20 @@ export function Nav() {
 /* =========================================================
    HERO
    ========================================================= */
+const HEADLINE = 'Architecting cloud-native systems. Debugging algorithmic fairness.';
+
 export function Hero() {
   const [streamDone, setStreamDone] = useState(false);
   return (
-    <section id="top" className="relative pt-36 pb-28 px-6 md:px-10 max-w-[1400px] mx-auto">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-10 font-mono text-[10px] uppercase tracking-[0.18em]" style={{ color: 'var(--text-muted)' }}>
+    <section id="top" className="relative pt-28 pb-28 px-6 md:px-10 max-w-[1400px] mx-auto">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6 font-mono text-[10px] uppercase tracking-[0.18em]" style={{ color: 'var(--text-muted)' }}>
         <div className="flex items-center gap-4">
           <span className="flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full inline-block" style={{ background: 'var(--accent)', boxShadow: '0 0 8px var(--accent)' }} />
             available · spring 2026
           </span>
           <span className="hidden md:inline" style={{ color: 'var(--text-faint)' }}>—</span>
-          <span className="hidden md:flex items-center gap-1.5"><IconMapPin size={11} /> chicago, il · 41.8781°N</span>
+          <span className="hidden md:flex items-center gap-1.5"><IconMapPin size={11} /> seattle, wa · 47.6062°N</span>
         </div>
         <div className="flex items-center gap-4">
           <span>m.s. computer science · uic</span>
@@ -144,13 +147,15 @@ export function Hero() {
         </div>
       </div>
 
-      <div className="grid md:grid-cols-12 gap-10 items-end">
-        <div className="md:col-span-8">
+      <div className="grid lg:grid-cols-12 gap-10 items-center">
+        <div className="lg:col-span-6">
           <div className="font-mono text-[11px] mb-5" style={{ color: 'var(--accent)' }}>
             <span style={{ color: 'var(--text-muted)' }}>01 /</span>&nbsp; archit rathod
           </div>
-          <h1 className="font-serif tracking-tight" style={{ fontSize: 'clamp(34px, 5vw, 72px)', lineHeight: 1.02, fontWeight: 400, letterSpacing: '-0.02em' }}>
-            <StreamText text="Architecting cloud-native systems. Debugging algorithmic fairness." speed={32} onDone={() => setStreamDone(true)} />
+          <h1 className="font-serif tracking-tight relative" style={{ fontSize: 'clamp(34px, 4.6vw, 64px)', lineHeight: 1.04, fontWeight: 400, letterSpacing: '-0.02em' }}>
+            {/* Reserves the final height so the globe doesn't shift while the headline types out */}
+            <span className="invisible" aria-hidden="true">{HEADLINE}<span className="stream-caret" /></span>
+            <span className="absolute inset-0"><StreamText text={HEADLINE} speed={32} onDone={() => setStreamDone(true)} /></span>
           </h1>
           <p className="mt-8 max-w-[620px]" style={{ fontSize: '17px', lineHeight: 1.6, color: 'var(--text-muted)', opacity: streamDone ? 1 : 0, transform: streamDone ? 'translateY(0)' : 'translateY(8px)', transition: 'all 0.8s var(--ease)' }}>
             Bridging scalable data engineering with transparent, responsible AI. Specializing in{' '}
@@ -169,8 +174,14 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="md:col-span-4 space-y-3" style={{ opacity: streamDone ? 1 : 0, transform: streamDone ? 'translateY(0)' : 'translateY(16px)', transition: 'all 0.9s var(--ease) 0.4s' }}>
-          <HeroTerminal active={streamDone} />
+        <div className="lg:col-span-6">
+          <JourneyGlobe />
+        </div>
+      </div>
+
+      <div className="mt-16 grid lg:grid-cols-12 gap-6 items-start" style={{ opacity: streamDone ? 1 : 0, transform: streamDone ? 'translateY(0)' : 'translateY(16px)', transition: 'all 0.9s var(--ease) 0.4s' }}>
+        <div className="lg:col-span-7"><HeroTerminal active={streamDone} /></div>
+        <div className="lg:col-span-5">
           <div className="glass rounded-xl p-4 space-y-2 font-mono text-[11px]">
             <div className="flex justify-between"><span style={{ color: 'var(--text-muted)' }}>focus</span><span>ML fairness · distributed systems</span></div>
             <div className="flex justify-between"><span style={{ color: 'var(--text-muted)' }}>stack</span><span>py · ts · pytorch · gcp</span></div>
@@ -363,7 +374,22 @@ export function Work() {
 /* =========================================================
    EXPERIENCE
    ========================================================= */
-const experiences = [
+interface ExperienceEntry {
+  when: string;
+  role: string;
+  org: string;
+  bullets: string[];
+  stack: string[];
+}
+
+const experiences: ExperienceEntry[] = [
+  {
+    when: 'oct 2026 — present',
+    role: 'Software Development Engineer',
+    org: 'Amazon · AWS Infrastructure Security · Seattle',
+    bullets: [],
+    stack: [],
+  },
   {
     when: 'aug 2025 — present',
     role: 'Research Assistant',
@@ -423,7 +449,7 @@ const experiences = [
 export function Experience() {
   return (
     <section id="experience" className="relative px-6 md:px-10 max-w-[1400px] mx-auto py-24">
-      <SectionHeader idx="03" kicker="experience" title={<>Five roles. <em style={{ fontStyle: 'italic' }}>One</em> throughline.</>} subtitle="Research labs, open-source foundations, and a simulation company — all asking the same question: how do we build systems that stay accountable at scale?" />
+      <SectionHeader idx="03" kicker="experience" title={<>Six roles. <em style={{ fontStyle: 'italic' }}>One</em> throughline.</>} subtitle="Research labs, open-source foundations, and a simulation company — all asking the same question: how do we build systems that stay accountable at scale?" />
 
       <div className="relative">
         <div className="absolute left-[11px] md:left-[80px] top-2 bottom-2 w-px" style={{ background: 'linear-gradient(to bottom, transparent, var(--border-strong) 10%, var(--border-strong) 90%, transparent)' }} />
@@ -440,15 +466,15 @@ export function Experience() {
                 <h3 className="font-serif text-2xl tracking-tight">{e.role}</h3>
                 <span className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>{e.when}</span>
               </div>
-              <div className="font-mono text-[12px] mb-4" style={{ color: 'var(--accent)' }}>{e.org}</div>
-              <ul className="space-y-2 mb-4">
+              <div className="font-mono text-[12px]" style={{ color: 'var(--accent)' }}>{e.org}</div>
+              {e.bullets.length > 0 && <ul className="space-y-2 my-4">
                 {e.bullets.map((b, j) => (
                   <li key={j} className="flex gap-3 text-[14px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
                     <span className="shrink-0 mt-2 w-3 h-px" style={{ background: 'var(--border-strong)' }} />
                     <span style={{ color: 'var(--text-primary)' }}>{b}</span>
                   </li>
                 ))}
-              </ul>
+              </ul>}
               <div className="flex flex-wrap gap-1.5">{e.stack.map((t) => <span key={t} className="tag">{t}</span>)}</div>
             </div>
           </div>
@@ -692,7 +718,7 @@ export function Contact() {
         </div>
       </div>
       <div className="mt-24 pt-6 flex flex-wrap items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.18em]" style={{ borderTop: '1px solid var(--border)', color: 'var(--text-muted)' }}>
-        <span>© 2026 Archit Rathod · Chicago, IL</span>
+        <span>© 2026 Archit Rathod · Seattle, WA</span>
         <span>designed &amp; coded · no templates · serif: Fraunces</span>
         <span className="flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full inline-block" style={{ background: 'var(--accent)' }} /> status · shipping</span>
       </div>
